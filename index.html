@@ -355,7 +355,7 @@ async function saveProduct(){
   try{
     if(currentPhotoBlob){
       const path=`${ownerUser.id}/${crypto.randomUUID()}.jpg`;
-      const {error:uploadError}=await sb.storage.from('product-images').upload(path,currentPhotoBlob,{contentType:'image/jpeg',upsert:false});
+      const {error:uploadError}=await sb.storage.from('Product-images').upload(path,currentPhotoBlob,{contentType:'image/jpeg',upsert:false});
       if(uploadError)throw uploadError;
       imageUrl=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
     }
