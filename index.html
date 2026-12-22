@@ -19,6 +19,7 @@ h2{font-size:21px;margin:5px 0 15px}.muted{color:var(--muted);font-size:13px}.pa
 input,select,textarea{width:100%;padding:12px;border:1px solid #cfd7e3;border-radius:9px;font-size:15px;background:white;color:var(--ink)}
 label{display:block;font-size:13px;font-weight:700;margin:11px 0 6px}
 button{font-family:inherit}.btn{border:0;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--blue);color:white}.btn.gold{background:var(--gold);color:#302500}.btn.light{background:#eaf0f7;color:var(--blue)}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.small{padding:8px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:13px}
 .product{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;display:flex;flex-direction:column}
 .product img{width:100%;height:145px;object-fit:cover;background:#eef1f5}.product .body{padding:11px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -35,6 +36,8 @@ button{font-family:inherit}.btn{border:0;border-radius:9px;padding:11px 14px;fon
 .photo-box{border:2px dashed #b8c7da;border-radius:12px;padding:14px;text-align:center;background:#f8fbff}
 .photo-preview{width:100%;max-height:230px;object-fit:contain;border-radius:9px;margin-top:10px;background:#edf1f6}
 .hidden{display:none!important}.order-card h3{margin:0 0 8px;font-size:16px}
+.payment-info{background:#f2f6fc;border:1px solid #d8e2f0;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6}
+.payment-info img{display:block;max-width:230px;width:100%;height:auto;margin:10px auto;border-radius:10px;border:1px solid var(--line)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 @media(max-width:600px){header{padding:12px}.logo{width:52px;height:52px}.brand h1{font-size:17px}.product-form-grid{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product img{height:125px}main{margin-top:14px}}
 </style>
@@ -69,9 +72,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
     <label>Alamat pelanggan</label><textarea id="custAddress" rows="2" placeholder="Alamat lengkap jika meminta pengantaran"></textarea>
     <label>Catatan pesanan (opsional)</label><textarea id="custNote" rows="2" placeholder="Catatan tambahan"></textarea>
     <div class="product-form-grid">
-      <div><label>Pembayaran</label><select id="payment"><option value="COD">COD / Bayar saat barang diterima</option><option value="Transfer">Transfer bank / QRIS</option></select></div>
+      <div>
+        <label>Pembayaran</label>
+        <select id="payment">
+          <option value="COD">COD / Bayar saat barang diterima</option>
+          <option value="DANA">DANA</option>
+          <option value="QRIS" disabled>QRIS (belum tersedia)</option>
+          <option value="BRI" disabled>Transfer BRI (belum diatur)</option>
+          <option value="BNI" disabled>Transfer BNI (belum diatur)</option>
+        </select>
+      </div>
       <div><label>Pengambilan barang</label><select id="delivery"><option value="antar">Minta diantarkan</option><option value="pickup">Ambil sendiri di toko</option></select></div>
     </div>
+    <div id="paymentInfo" class="payment-info"></div>
     <div class="notice" style="margin-top:12px">Jika toko sekalian melewati wilayah pelanggan, pengantaran bisa gratis. Jika perlu perjalanan khusus, pemilik toko akan menetapkan ongkos kirim. Ambil sendiri tidak dikenakan ongkos kirim.</div>
     <div class="row" style="margin-top:12px"><span>Subtotal barang</span><strong id="checkoutSubtotal">Rp0</strong></div>
     <button class="btn green" style="width:100%;margin-top:12px" onclick="placeOrder()">Kirim Pesanan</button>
@@ -131,6 +144,30 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
     <div class="panel">
       <h2>Pesanan Masuk</h2><div id="ownerOrders"></div>
     </div>
+
+    <div class="panel">
+      <h2>Pengaturan Pembayaran</h2>
+      <p class="muted">Atur informasi pembayaran yang akan dilihat pelanggan saat memesan barang.</p>
+
+      <label>Nomor DANA</label>
+      <input id="settingDana" inputmode="tel" placeholder="Nomor DANA">
+
+      <label>Foto QRIS</label>
+      <p class="muted">Pilih gambar QRIS dari galeri HP. Gambar ini akan ditampilkan kepada pelanggan.</p>
+      <input id="qrisInput" type="file" accept="image/*">
+      <img id="qrisPreview" class="photo-preview hidden" alt="Pratinjau QRIS">
+      <p id="qrisHint" class="muted">Belum ada gambar QRIS.</p>
+
+      <div class="product-form-grid">
+        <div><label>Nomor rekening BRI</label><input id="settingBriNumber" inputmode="numeric" placeholder="Nomor rekening BRI"></div>
+        <div><label>Nama pemilik rekening BRI</label><input id="settingBriName" placeholder="Nama sesuai rekening"></div>
+        <div><label>Nomor rekening BNI</label><input id="settingBniNumber" inputmode="numeric" placeholder="Nomor rekening BNI"></div>
+        <div><label>Nama pemilik rekening BNI</label><input id="settingBniName" placeholder="Nama sesuai rekening"></div>
+      </div>
+      <button class="btn green" id="savePaymentBtn" style="width:100%;margin-top:14px" onclick="savePaymentSettings()">Simpan Pengaturan Pembayaran</button>
+      <p class="muted">Metode QRIS, BRI, dan BNI hanya akan aktif untuk pelanggan setelah informasinya diatur.</p>
+    </div>
+
     <button class="btn light" onclick="ownerLogout()">Keluar dari Panel Pemilik</button>
   </div>
 </section>
@@ -145,6 +182,7 @@ const OWNER_UID = "4c640220-9b7e-461f-8876-e68878273c19";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 const rupiah = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+
 let products = [];
 let ownerProducts = [];
 let orders = [];
@@ -153,6 +191,16 @@ let currentPhotoBlob = null;
 let currentPhotoUrl = '';
 let ownerOpen = false;
 let ownerUser = null;
+let paymentSettings = {
+  id:1,
+  dana_number:'085283731909',
+  qris_image_url:null,
+  bri_account_number:'',
+  bri_account_name:'',
+  bni_account_number:'',
+  bni_account_name:''
+};
+let qrisBlob = null;
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dbProduct(p){return {...p,photo:p.image_url||''}}
@@ -163,6 +211,48 @@ async function loadProducts(){
   products=(data||[]).map(dbProduct);renderCatalog();renderCart();
 }
 
+async function loadPaymentSettings(){
+  const {data,error}=await sb.from('payment_settings').select('*').eq('id',1).maybeSingle();
+  if(error){console.error('Pengaturan pembayaran:',error.message);return}
+  if(data)paymentSettings={...paymentSettings,...data};
+  renderPaymentOptions();
+  renderPaymentInfo();
+}
+
+function renderPaymentOptions(){
+  const select=$('payment');
+  if(!select)return;
+  const current=select.value||'COD';
+  const methods=[
+    {value:'COD',label:'COD / Bayar saat barang diterima',enabled:true},
+    {value:'DANA',label:'DANA',enabled:!!paymentSettings.dana_number},
+    {value:'QRIS',label:'QRIS',enabled:!!paymentSettings.qris_image_url},
+    {value:'BRI',label:'Transfer BRI',enabled:!!paymentSettings.bri_account_number&&!!paymentSettings.bri_account_name},
+    {value:'BNI',label:'Transfer BNI',enabled:!!paymentSettings.bni_account_number&&!!paymentSettings.bni_account_name}
+  ];
+  select.innerHTML=methods.map(m=>`<option value="${m.value}" ${m.enabled?'':'disabled'}>${m.label}${m.enabled?'':' (belum diatur)'}</option>`).join('');
+  select.value=methods.some(m=>m.value===current&&m.enabled)?current:'COD';
+}
+
+function renderPaymentInfo(){
+  const method=$('payment')?.value||'COD';
+  let html='';
+  if(method==='COD'){
+    html='<strong>Bayar saat barang diterima.</strong><br>Siapkan pembayaran setelah pesanan diterima.';
+  }else if(method==='DANA'){
+    html=`<strong>Pembayaran melalui DANA</strong><br>Nomor DANA: <strong>${esc(paymentSettings.dana_number||'Belum diatur')}</strong><br>Silakan transfer sesuai total akhir pesanan setelah ongkos kirim dikonfirmasi.`;
+  }else if(method==='QRIS'){
+    html='<strong>Pembayaran melalui QRIS</strong><br>Scan gambar QRIS berikut menggunakan aplikasi pembayaran Anda.';
+    if(paymentSettings.qris_image_url)html+=`<img src="${esc(paymentSettings.qris_image_url)}" alt="Kode QRIS Toko">`;
+    else html+='<br>QRIS belum tersedia.';
+  }else if(method==='BRI'){
+    html=`<strong>Transfer Bank BRI</strong><br>Nomor rekening: <strong>${esc(paymentSettings.bri_account_number)}</strong><br>Atas nama: <strong>${esc(paymentSettings.bri_account_name)}</strong>`;
+  }else if(method==='BNI'){
+    html=`<strong>Transfer Bank BNI</strong><br>Nomor rekening: <strong>${esc(paymentSettings.bni_account_number)}</strong><br>Atas nama: <strong>${esc(paymentSettings.bni_account_name)}</strong>`;
+  }
+  $('paymentInfo').innerHTML=html;
+}
+
 document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -170,8 +260,18 @@ document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click
   if(btn.dataset.page==='pemilik' && ownerOpen) renderOwner();
 }));
 $('searchProduct').addEventListener('input',renderCatalog);
-$('cameraInput').addEventListener('change', e=>loadPhoto(e.target.files[0]));
-$('galleryInput').addEventListener('change', e=>loadPhoto(e.target.files[0]));
+$('cameraInput').addEventListener('change',e=>loadPhoto(e.target.files[0]));
+$('galleryInput').addEventListener('change',e=>loadPhoto(e.target.files[0]));
+$('payment').addEventListener('change',renderPaymentInfo);
+$('qrisInput').addEventListener('change',e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){alert('Pilih file gambar QRIS.');e.target.value='';return}
+  qrisBlob=file;
+  $('qrisPreview').src=URL.createObjectURL(file);
+  $('qrisPreview').classList.remove('hidden');
+  $('qrisHint').textContent='Gambar QRIS baru siap diunggah saat pengaturan disimpan.';
+});
 
 function loadPhoto(file){
   if(!file)return;
@@ -180,7 +280,7 @@ function loadPhoto(file){
   reader.onload=()=>{
     const img=new Image();
     img.onload=()=>{
-      const max=1200, scale=Math.min(1,max/Math.max(img.width,img.height));
+      const max=1200,scale=Math.min(1,max/Math.max(img.width,img.height));
       const canvas=document.createElement('canvas');
       canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
       canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
@@ -238,7 +338,17 @@ function renderCart(){
 function showCheckout(){
   if(!cart.length){alert('Keranjang masih kosong.');return}
   $('checkoutPanel').classList.remove('hidden');
+  renderPaymentOptions();
+  renderPaymentInfo();
   $('checkoutPanel').scrollIntoView({behavior:'smooth'});
+}
+
+function paymentInstructions(method){
+  if(method==='DANA')return `Nomor DANA: ${paymentSettings.dana_number}`;
+  if(method==='BRI')return `Rekening BRI: ${paymentSettings.bri_account_number} a.n. ${paymentSettings.bri_account_name}`;
+  if(method==='BNI')return `Rekening BNI: ${paymentSettings.bni_account_number} a.n. ${paymentSettings.bni_account_name}`;
+  if(method==='QRIS')return 'Silakan scan kode QRIS yang ditampilkan pada halaman pemesanan.';
+  return 'Bayar saat barang diterima.';
 }
 
 async function placeOrder(){
@@ -247,10 +357,16 @@ async function placeOrder(){
   if(!name||!wa){alert('Isi nama dan nomor WhatsApp terlebih dahulu.');return}
   const deliveryRequested=$('delivery').value==='antar';
   if(deliveryRequested&&!address){alert('Isi alamat untuk pengantaran.');return}
+  const method=$('payment').value;
+  if(method==='DANA'&&!paymentSettings.dana_number){alert('Nomor DANA belum diatur pemilik toko.');return}
+  if(method==='QRIS'&&!paymentSettings.qris_image_url){alert('QRIS belum tersedia.');return}
+  if(method==='BRI'&&(!paymentSettings.bri_account_number||!paymentSettings.bri_account_name)){alert('Rekening BRI belum diatur.');return}
+  if(method==='BNI'&&(!paymentSettings.bni_account_number||!paymentSettings.bni_account_name)){alert('Rekening BNI belum diatur.');return}
+
   const payload={
     customer_name:name,whatsapp:wa,address,
     note:$('custNote').value.trim(),
-    payment_method:$('payment').value,
+    payment_method:method,
     delivery_requested:deliveryRequested,
     items:cart.map(x=>({product_id:x.id,quantity:x.qty}))
   };
@@ -261,6 +377,13 @@ async function placeOrder(){
     if(error)throw error;
     if(!data?.success)throw new Error(data?.error||'Pesanan tidak berhasil diproses');
     const order=data.order;
+    let payHtml=`<p class="muted">Metode pembayaran: <strong>${esc(method)}</strong></p>`;
+    if(method==='DANA')payHtml+=`<div class="payment-info"><strong>Silakan transfer melalui DANA</strong><br>Nomor DANA: <strong>${esc(paymentSettings.dana_number)}</strong><br>Transfer setelah total akhir termasuk ongkos kirim dikonfirmasi pemilik toko.</div>`;
+    if(method==='BRI')payHtml+=`<div class="payment-info"><strong>Transfer BRI</strong><br>Rekening: ${esc(paymentSettings.bri_account_number)}<br>Atas nama: ${esc(paymentSettings.bri_account_name)}</div>`;
+    if(method==='BNI')payHtml+=`<div class="payment-info"><strong>Transfer BNI</strong><br>Rekening: ${esc(paymentSettings.bni_account_number)}<br>Atas nama: ${esc(paymentSettings.bni_account_name)}</div>`;
+    if(method==='QRIS')payHtml+=`<div class="payment-info"><strong>Scan QRIS untuk membayar</strong><img src="${esc(paymentSettings.qris_image_url)}" alt="QRIS Toko"></div>`;
+    if(method==='COD')payHtml+='<p class="muted">Pembayaran dilakukan saat barang diterima.</p>';
+
     $('receipt').classList.remove('hidden');
     $('receipt').innerHTML=`
       <div class="success"><strong>Pesanan berhasil dikirim ke TOKO SEMBAKO ZIDAN.</strong><br>Nomor pesanan: <strong>${esc(order.id)}</strong></div>
@@ -269,8 +392,8 @@ async function placeOrder(){
       <div class="orderline"><span>Subtotal barang</span><strong>${rupiah(order.subtotal)}</strong></div>
       <div class="orderline"><span>Ongkos kirim</span><strong>${deliveryRequested?'Menunggu keputusan pemilik toko':'Rp0 (ambil sendiri)'}</strong></div>
       <div class="orderline"><strong>Total sementara</strong><strong>${rupiah(order.subtotal)}${deliveryRequested?' + ongkir':''}</strong></div>
-      <p class="muted">Pembayaran: ${esc($('payment').value)} · Status: Menunggu konfirmasi</p>
-      <p class="muted">Simpan nomor pesanan dan nomor WhatsApp untuk pelacakan.</p>`;
+      ${payHtml}
+      <p class="muted">Status: Menunggu konfirmasi. Simpan nomor pesanan dan nomor WhatsApp untuk pelacakan.</p>`;
     cart=[];renderCart();
     $('checkoutPanel').classList.add('hidden');
     $('custName').value='';$('custWa').value='';$('custAddress').value='';$('custNote').value='';
@@ -326,6 +449,7 @@ async function ownerLogin(){
   ownerUser=data.user;ownerOpen=true;
   $('ownerLogin').classList.add('hidden');
   $('ownerPanel').classList.remove('hidden');
+  await loadPaymentSettings();
   await renderOwner();
 }
 
@@ -393,6 +517,76 @@ async function deleteProduct(id){
   await loadProducts();await renderOwner();renderCart();
 }
 
+async function loadOwnerPaymentForm(){
+  const {data,error}=await sb.from('payment_settings').select('*').eq('id',1).maybeSingle();
+  if(error){console.error(error);alert('Gagal memuat pengaturan pembayaran: '+error.message);return}
+  if(data)paymentSettings={...paymentSettings,...data};
+  $('settingDana').value=paymentSettings.dana_number||'';
+  $('settingBriNumber').value=paymentSettings.bri_account_number||'';
+  $('settingBriName').value=paymentSettings.bri_account_name||'';
+  $('settingBniNumber').value=paymentSettings.bni_account_number||'';
+  $('settingBniName').value=paymentSettings.bni_account_name||'';
+  if(paymentSettings.qris_image_url){
+    $('qrisPreview').src=paymentSettings.qris_image_url;
+    $('qrisPreview').classList.remove('hidden');
+    $('qrisHint').textContent='QRIS yang tersimpan saat ini.';
+  }else{
+    $('qrisPreview').classList.add('hidden');
+    $('qrisHint').textContent='Belum ada gambar QRIS.';
+  }
+  qrisBlob=null;
+}
+
+async function savePaymentSettings(){
+  if(!ownerUser||ownerUser.id!==OWNER_UID){alert('Hanya pemilik toko yang dapat mengubah pembayaran.');return}
+  const dana=$('settingDana').value.trim();
+  const briNumber=$('settingBriNumber').value.trim();
+  const briName=$('settingBriName').value.trim();
+  const bniNumber=$('settingBniNumber').value.trim();
+  const bniName=$('settingBniName').value.trim();
+
+  if(!dana){alert('Nomor DANA harus diisi.');return}
+  if((briNumber&&!briName)||(!briNumber&&briName)){alert('Isi nomor rekening dan nama pemilik BRI secara lengkap, atau kosongkan keduanya.');return}
+  if((bniNumber&&!bniName)||(!bniNumber&&bniName)){alert('Isi nomor rekening dan nama pemilik BNI secara lengkap, atau kosongkan keduanya.');return}
+
+  const btn=$('savePaymentBtn');
+  btn.disabled=true;btn.textContent='Menyimpan...';
+  try{
+    let qrisUrl=paymentSettings.qris_image_url||null;
+    if(qrisBlob){
+      const path=`${ownerUser.id}/payment/qris-${crypto.randomUUID()}.jpg`;
+      const {error:uploadError}=await sb.storage.from('product-images').upload(path,qrisBlob,{contentType:qrisBlob.type||'image/jpeg',upsert:false});
+      if(uploadError)throw uploadError;
+      qrisUrl=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+    }
+
+    const row={
+      id:1,
+      dana_number:dana,
+      qris_image_url:qrisUrl,
+      bri_account_number:briNumber||null,
+      bri_account_name:briName||null,
+      bni_account_number:bniNumber||null,
+      bni_account_name:bniName||null,
+      updated_at:new Date().toISOString()
+    };
+    const {data,error}=await sb.from('payment_settings').upsert(row,{onConflict:'id'}).select().single();
+    if(error)throw error;
+    paymentSettings={...paymentSettings,...data};
+    qrisBlob=null;
+    $('qrisInput').value='';
+    renderPaymentOptions();
+    renderPaymentInfo();
+    await loadOwnerPaymentForm();
+    alert('Pengaturan pembayaran berhasil disimpan.');
+  }catch(e){
+    console.error(e);
+    alert('Gagal menyimpan pengaturan pembayaran: '+e.message);
+  }finally{
+    btn.disabled=false;btn.textContent='Simpan Pengaturan Pembayaran';
+  }
+}
+
 async function renderOwner(){
   const {data:ps,error:pe}=await sb.from('products').select('*').order('created_at',{ascending:false});
   if(pe){$('ownerProducts').textContent='Gagal memuat produk: '+pe.message;return}
@@ -425,6 +619,8 @@ async function renderOwner(){
     const d=$('decision_'+o.id);
     d.addEventListener('change',()=> $('feeWrap_'+o.id).classList.toggle('hidden',d.value!=='paid'));
   });
+
+  await loadOwnerPaymentForm();
 }
 
 async function updateOrder(id){
@@ -445,6 +641,7 @@ async function updateOrder(id){
 }
 
 loadProducts();
+loadPaymentSettings();
 </script>
 </body>
 </html>
